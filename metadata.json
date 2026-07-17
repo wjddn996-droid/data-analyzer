@@ -1,0 +1,6 @@
+{
+  "name": "StandardReview Pro",
+  "description": "Experimental Data Integrated Analysis and Specification Review System",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
