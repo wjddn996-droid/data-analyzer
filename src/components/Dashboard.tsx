@@ -83,6 +83,30 @@ The maximum operational pressure must not exceed 100 bar during the rapid decomp
     }
   };
 
+  const handleStandardUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setStandardTitle(file.name);
+    
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+    
+    if (fileExtension === 'txt' || fileExtension === 'md' || fileExtension === 'csv') {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          setStandardText(e.target.result as string);
+        }
+      };
+      reader.readAsText(file);
+    } else {
+      setStandardText(`[Mock text extraction for ${file.name}]\n\nMethod 500.6 Low Pressure (Altitude)\n\n2.1.1 Procedure I - Storage. Use Procedure I for materiel transported or stored at high ground elevations or transported by air in its shipping/storage configuration.\n\n2.1.2 Procedure II - Operation. Use Procedure II to determine the performance of materiel under low pressure conditions.\n\nThe maximum operational pressure must not exceed 100 bar during the rapid decompression cycle.`);
+    }
+    
+    // Clear value to allow same file re-upload
+    event.target.value = '';
+  };
+
   const handleClearData = () => {
     setData([]);
     setFileName('');
@@ -114,7 +138,7 @@ The maximum operational pressure must not exceed 100 bar during the rapid decomp
           </div>
           
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 px-8 py-4 bg-transparent text-white hover:bg-white/10 transition-colors rounded-none font-bold uppercase cursor-pointer border border-white tracking-[1.5px] text-[14px]">
+            <label className="flex items-center gap-2 px-8 py-4 bg-transparent text-white hover:bg-white/10 transition-colors rounded-none font-bold uppercase cursor-pointer border border-[var(--color-hairline)] hover:border-white tracking-[1.5px] text-[14px]">
               <Upload className="w-4 h-4" />
               Upload Data
               <input 
@@ -122,6 +146,16 @@ The maximum operational pressure must not exceed 100 bar during the rapid decomp
                 accept=".csv,.txt,.xlsx,.xls" 
                 className="hidden" 
                 onChange={handleFileUpload} 
+              />
+            </label>
+            <label className="flex items-center gap-2 px-8 py-4 bg-transparent text-white hover:bg-white/10 transition-colors rounded-none font-bold uppercase cursor-pointer border border-[var(--color-hairline)] hover:border-white tracking-[1.5px] text-[14px]">
+              <FileText className="w-4 h-4" />
+              Upload Standard
+              <input 
+                type="file" 
+                accept=".pdf,.txt,.md" 
+                className="hidden" 
+                onChange={handleStandardUpload} 
               />
             </label>
           </div>

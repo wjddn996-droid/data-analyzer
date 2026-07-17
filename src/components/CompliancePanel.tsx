@@ -164,21 +164,6 @@ export default function CompliancePanel({ data, yAxes, standards, onStandardsCha
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[18px] font-bold text-white uppercase tracking-wider">Automated Judgement</h3>
-                <button 
-                  className="text-[14px] text-white hover:text-[var(--color-muted)] font-bold uppercase tracking-[1.5px] flex items-center gap-2 transition-colors"
-                  onClick={() => {
-                    const newStd: StandardCriteria = {
-                      id: `std-${Date.now()}`,
-                      targetColumn: yAxes[0] || '',
-                      condition: 'MAX_LESS_THAN',
-                      value: 0,
-                      description: 'New Criteria'
-                    };
-                    onStandardsChange([...standards, newStd]);
-                  }}
-                >
-                  <Plus className="w-4 h-4" /> Add Criteria
-                </button>
               </div>
               
               {standards.length === 0 ? (
