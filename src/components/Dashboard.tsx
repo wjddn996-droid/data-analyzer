@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
-import { Upload, FileText, Activity, CheckCircle2, XCircle, AlertCircle, Settings2, BarChart2, BookOpen } from 'lucide-react';
-import { DataPoint, StandardCriteria, ColumnStats } from '../types';
+import { Upload, FileText, Activity, BarChart2, Trash2 } from 'lucide-react';
+import { DataPoint, StandardCriteria } from '../types';
 import ChartPanel from './ChartPanel';
 import CompliancePanel from './CompliancePanel';
 
@@ -23,6 +23,15 @@ export default function Dashboard() {
     },
   ]);
 
+  const [standardTitle, setStandardTitle] = useState('MIL-STD-810G.pdf');
+  const [standardText, setStandardText] = useState(`Method 500.6 Low Pressure (Altitude)
+
+2.1.1 Procedure I - Storage. Use Procedure I for materiel transported or stored at high ground elevations or transported by air in its shipping/storage configuration.
+
+2.1.2 Procedure II - Operation. Use Procedure II to determine the performance of materiel under low pressure conditions.
+
+The maximum operational pressure must not exceed 100 bar during the rapid decompression cycle.`);
+
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -41,7 +50,6 @@ export default function Dashboard() {
             const cols = Object.keys(results.data[0] as object);
             setColumns(cols);
             
-            // Auto-select first suitable columns if possible
             if (cols.length >= 2) {
               setxAxis(cols[0]);
               setyAxes([cols[1]]);
@@ -75,47 +83,64 @@ export default function Dashboard() {
     }
   };
 
+  const handleClearData = () => {
+    setData([]);
+    setFileName('');
+    setColumns([]);
+    setxAxis('');
+    setyAxes([]);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <div className="bg-blue-600 p-2 rounded-lg">
-            <Activity className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900 tracking-tight">StandardReview Pro</h1>
-            <p className="text-xs text-slate-500 font-medium">Experimental Data Integrated Analysis System</p>
-          </div>
+    <div className="min-h-screen bg-[var(--color-canvas)] flex flex-col font-sans">
+      {/* Top Nav (BMW M Style) */}
+      <header className="bg-[var(--color-canvas)] border-b border-[var(--color-hairline)] sticky top-0 z-10 flex flex-col">
+        {/* M Stripe Divider */}
+        <div className="flex h-[4px] w-full">
+          <div className="w-1/3 bg-[var(--color-m-blue-light)]"></div>
+          <div className="w-1/3 bg-[var(--color-m-blue-dark)]"></div>
+          <div className="w-1/3 bg-[var(--color-m-red)]"></div>
         </div>
         
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors rounded-lg font-medium cursor-pointer border border-blue-200">
-            <Upload className="w-4 h-4" />
-            Upload Data
-            <input 
-              type="file" 
-              accept=".csv,.txt,.xlsx,.xls" 
-              className="hidden" 
-              onChange={handleFileUpload} 
-            />
-          </label>
+        <div className="px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="bg-[var(--color-surface-card)] p-2 rounded-none border border-[var(--color-hairline)]">
+              <Activity className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white tracking-tight uppercase leading-[1.0]">StandardReview Pro</h1>
+              <p className="text-sm text-[var(--color-body-text)] font-light mt-1">Experimental Data Integrated Analysis System</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 px-8 py-4 bg-transparent text-white hover:bg-white/10 transition-colors rounded-none font-bold uppercase cursor-pointer border border-white tracking-[1.5px] text-[14px]">
+              <Upload className="w-4 h-4" />
+              Upload Data
+              <input 
+                type="file" 
+                accept=".csv,.txt,.xlsx,.xls" 
+                className="hidden" 
+                onChange={handleFileUpload} 
+              />
+            </label>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 max-w-[1600px] mx-auto w-full flex flex-col gap-6">
+      <main className="flex-1 p-6 md:p-[40px] max-w-[1440px] mx-auto w-full flex flex-col gap-[64px]">
         
         {!data.length ? (
-          <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50/50 p-12">
-            <div className="bg-white p-4 rounded-full shadow-sm mb-4 border border-slate-100">
-              <BarChart2 className="w-10 h-10 text-slate-400" />
+          <div className="flex-1 flex flex-col items-center justify-center border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-24 rounded-none min-h-[60vh]">
+            <div className="mb-8 border border-[var(--color-hairline)] p-6 bg-[var(--color-canvas)]">
+              <BarChart2 className="w-12 h-12 text-[var(--color-muted)]" />
             </div>
-            <h2 className="text-xl font-semibold text-slate-800 mb-2">No Data Loaded</h2>
-            <p className="text-slate-500 text-center max-w-md mb-6">
+            <h2 className="text-[32px] font-bold text-white mb-4 uppercase tracking-tight">No Data Loaded</h2>
+            <p className="text-[var(--color-body-text)] text-center max-w-lg mb-10 text-[16px] font-light leading-relaxed">
               Upload an experimental data file (CSV, TXT, XLSX, XLS) to begin mapping parameters and reviewing compliance against standards.
             </p>
-            <label className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white hover:bg-blue-700 transition-colors rounded-xl font-medium cursor-pointer shadow-sm">
+            <label className="flex items-center gap-3 px-8 py-4 bg-transparent text-white hover:bg-white hover:text-black transition-colors rounded-none font-bold uppercase cursor-pointer border border-white tracking-[1.5px] text-[14px]">
               <Upload className="w-5 h-5" />
               Select File
               <input 
@@ -127,22 +152,30 @@ export default function Dashboard() {
             </label>
           </div>
         ) : (
-          <>
+          <div className="flex flex-col gap-[40px] h-full">
             {/* Status Bar */}
-            <div className="flex items-center justify-between bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-slate-400" />
-                <span className="font-medium text-slate-700">{fileName}</span>
-                <span className="text-sm text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
-                  {data.length.toLocaleString()} rows
+            <div className="flex items-center justify-between bg-[var(--color-surface-card)] px-6 py-4 border border-[var(--color-hairline)] rounded-none">
+              <div className="flex items-center gap-4">
+                <FileText className="w-5 h-5 text-[var(--color-muted)]" />
+                <span className="font-bold text-white uppercase tracking-wide text-[16px]">{fileName}</span>
+                <span className="text-[14px] text-[var(--color-body-text)] border border-[var(--color-hairline)] px-3 py-1 font-light">
+                  {data.length.toLocaleString()} ROWS
                 </span>
               </div>
+              <button 
+                onClick={handleClearData}
+                className="flex items-center gap-2 px-4 py-2 text-[14px] font-bold text-white uppercase tracking-[1.5px] border border-[var(--color-hairline)] hover:border-white transition-colors rounded-none bg-transparent"
+                title="Remove current document"
+              >
+                <Trash2 className="w-4 h-4" />
+                Clear
+              </button>
             </div>
 
             {/* Split View */}
-            <div className="flex flex-col lg:flex-row gap-6 h-full">
+            <div className="flex flex-col lg:flex-row gap-[40px] h-full">
               {/* Left Column: Chart & Mapping (60%) */}
-              <div className="w-full lg:w-3/5 flex flex-col gap-6">
+              <div className="w-full lg:w-[60%] flex flex-col gap-6">
                 <ChartPanel 
                   data={data}
                   columns={columns}
@@ -154,16 +187,20 @@ export default function Dashboard() {
               </div>
 
               {/* Right Column: Standards & Compliance (40%) */}
-              <div className="w-full lg:w-2/5 flex flex-col gap-6">
+              <div className="w-full lg:w-[40%] flex flex-col gap-6">
                 <CompliancePanel 
                   data={data}
                   yAxes={yAxes}
                   standards={standards}
                   onStandardsChange={setStandards}
+                  standardTitle={standardTitle}
+                  onStandardTitleChange={setStandardTitle}
+                  standardText={standardText}
+                  onStandardTextChange={setStandardText}
                 />
               </div>
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>
